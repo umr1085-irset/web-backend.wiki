@@ -1,13 +1,45 @@
 # About Loom files
-
-The [Loom format](http://loompy.org/) is a file format developed by the Linnarsson Lab and made specifically to store scRNA-seq data and associated metadata. An [R version](https://satijalab.org/loomr/loomr_tutorial) was also developed by the Satija Lab.
+The [Loom format](http://loompy.org/) is a file format developed by the Linnarsson Lab and made specifically to store scRNA-seq data and associated metadata. An [R version](https://satijalab.org/loomr/loomr_tutorial) was also developed by the Satija Lab. Examples present on this page use the Loompy syntax (Python).
 
 # Compatibility requirements
+To ensure compatibility with our viewers, Loom files storing datasets must be configured a certain way and contain key elements. We present our requirements below.
 
-To ensure compatibility with our viewers, Loom files storing datasets must be configured a certain and contain key elements. We present below our requirements.
+
+```python
+# Open and close a Loom file
+# Don't forget to close the file connection properly when done
+
+df = loompy.connect(loom_path)
+# do something
+df.close() 
+```
 
 ## Global attributes
+Global attributes provide information regarding the overall dataset. Mandatory global attributes are:
+* `LOOM_SPEC_VERSION` Loom version
+* `Species` Dataset species
+* `Classes` Coma-separated string of column attributes of interest (will be available as colors in viewer)
+* `reductions` JSON of dimensionality reductions (key) and associated coordinate labels (value, list of X and Y labels)
+
+For Spatial Transcriptomics datasets:
+* `spatial_img_url` A server path or URL to a slice image
+* `spot_diameter_fullres` The spot_diameter_fullres value from the scale_factors JSON file
+
+A global attribute value can be set easily
+```python
+df.attrs['key'] = 'value'
+```
+We recommend creating a dictionary that will be used with `loompy.create()`
+```python
+global_attrs = {
+    'Species' : 'Human',
+    'LOOM_SPEC_VERSION' : loompy.__version__,
+    'Classes' : 'cell_type,cluster,sample',
+    'reductions' : {"umap": ["X", "Y"], "tsne": ["X2", "Y2"], "pca": ["XPCA", "YPCA"]}
+}
+```
 
 ## Column attributes
+Column attributes store metadata for cells. Each column attribute must be an array with a size matching the number of cells in the dataset.
 
 ## Row attributes
