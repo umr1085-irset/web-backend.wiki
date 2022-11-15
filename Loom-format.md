@@ -59,3 +59,27 @@ col_attrs = {
 ```
 
 ## Row attributes
+Similar to column attributes. Our requirement is
+* `Symbol` Array of gene symbols matching dataset size
+
+Users can add any metadata array that they want. A row attribute value can be set easily
+```python
+df.ra['key'] = my_array
+```
+We recommend creating a dictionary that will be used with `loompy.create()`. All values must be arrays of matching size
+```python
+row_attrs = {
+    'Symbol' = symbols,
+    'Synonyms' = synonyms,
+    'Strand' = strand
+}
+```
+
+## Expression matrix
+An expression matrix is required to create a Loom file. It enables gene querying in the viewer
+
+## Creating Loom
+Having created attribute dictionaries individually makes the Loom creation process very easy
+```python
+loompy.create('my_dataset.loom', M, row_attrs=row_attrs, col_attrs=col_attrs, file_attrs=global_attrs)
+```
