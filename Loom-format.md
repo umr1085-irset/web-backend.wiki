@@ -40,6 +40,22 @@ global_attrs = {
 ```
 
 ## Column attributes
-Column attributes store metadata for cells. Each column attribute must be an array with a size matching the number of cells in the dataset.
+Column attributes store metadata for cells. Each column attribute must be an array with a size matching the number of cells in the dataset. Our requirements are:
+* `Sample` An array of cell IDs (barcodes)
+* Two column attributes for X and Y coordinates from a dimensionality reduction for visualization purposes, matching the `reductions` global attribute
+
+Users can add any metadata array that they want. A column attribute value can be set easily
+```python
+df.ca['key'] = my_array
+```
+We recommend creating a dictionary that will be used with `loompy.create()`. All values must be arrays of matching size
+```python
+col_attrs = {
+    'Sample' = barcodes,
+    'X' = X,
+    'Y' = Y,
+    'cell_types' = celltypes
+}
+```
 
 ## Row attributes
