@@ -20,6 +20,8 @@ Global attributes provide information regarding the overall dataset. Mandatory g
 * `Species` Dataset species
 * `Classes` Coma-separated string of column attributes of interest (will be available as colors in viewer)
 * `reductions` JSON of dimensionality reductions (key) and associated coordinate labels (value, list of X and Y labels)
+* `most_variable_genes` Coma-separated string of most variable genes for the dataset
+* `relevant_genes` Coma-separated string of hand-picked relevant genes
 
 For Spatial Transcriptomics datasets:
 * `spatial_img_url` A server path or URL to a slice image
