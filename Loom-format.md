@@ -26,6 +26,7 @@ Global attributes provide information regarding the overall dataset. Mandatory g
 For Spatial Transcriptomics datasets:
 * `spatial_img_url` A server path or URL to a slice image
 * `spot_diameter_fullres` The spot_diameter_fullres value from the scale_factors JSON file
+* `reductions` must contain a reduction called `spatial`
 
 A global attribute value can be set easily
 ```python
@@ -84,4 +85,103 @@ An expression matrix is required to create a Loom file. It enables gene querying
 Having created attribute dictionaries individually makes the Loom creation process very easy
 ```python
 loompy.create('my_dataset.loom', M, row_attrs=row_attrs, col_attrs=col_attrs, file_attrs=global_attrs)
+```
+
+## Spatial Transcriptomics
+
+```python
+import tables
+import collections
+import json
+import loompy
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp_sparse
+
+
+# H5 matrix
+CountMatrix = collections.namedtuple('CountMatrix', ['feature_ref', 'barcodes', 'matrix'])
+ 
+def get_matrix_from_h5(filename):
+    with tables.open_file(filename, 'r') as f:
+        mat_group = f.get_node(f.root, 'matrix')
+        barcodes = f.get_node(mat_group, 'barcodes').read()
+        barcodes = np.array([x.decode('utf-8') for x in barcodes])
+        data = getattr(mat_group, 'data').read()
+        indices = getattr(mat_group, 'indices').read()
+        indptr = getattr(mat_group, 'indptr').read()
+        shape = getattr(mat_group, 'shape').read()
+        matrix = sp_sparse.csc_matrix((data, indices, indptr), shape=shape)
+         
+        feature_ref = {}
+        feature_group = f.get_node(mat_group, 'features')
+        feature_ids = getattr(feature_group, 'id').read()
+        feature_names = getattr(feature_group, 'name')
+        feature_names = np.array([x.decode('utf-8') for x in feature_names])
+        feature_types = getattr(feature_group, 'feature_type').read()
+        feature_ref['id'] = feature_ids
+        feature_ref['name'] = feature_names
+        feature_ref['feature_type'] = feature_types
+        tag_keys = getattr(feature_group, '_all_tag_keys').read()
+        for key in tag_keys:
+            key = key.decode("utf-8")
+            feature_ref[key] = getattr(feature_group, key).read()
+         
+        return CountMatrix(feature_ref, barcodes, matrix)
+    
+#-----------------------------------------------------------------------------------
+# Load matrix
+#-----------------------------------------------------------------------------------
+base_path = "test_data_spatial/HUGODECA/10x_Visium_data/V11A27-300_D1"
+filtered_matrix_h5 = os.path.join(f'{base_path}','filtered_feature_bc_matrix.h5')
+filtered_feature_bc_matrix = get_matrix_from_h5(filtered_matrix_h5)
+
+#-----------------------------------------------------------------------------------
+# Load scale factors & positions
+#-----------------------------------------------------------------------------------
+scalefactors_file = os.path.join(f'{base_path}','spatial/scalefactors_json.json')
+with open(scalefactors_file, 'r') as f:
+    scale_factors = json.load(f)
+    
+barcodes_coord_file = os.path.join(f'{base_path}','spatial/tissue_positions_list.csv')
+spots = pd.read_csv(barcodes_coord_file,names=['barcode','tissue','ygrid','xgrid','ycoord','xcoord'])
+
+#-----------------------------------------------------------------------------------
+# Spot selection & scaling
+#-----------------------------------------------------------------------------------
+spot_sel = spots[spots.tissue==1] # spot selection
+spot_sel = spot_sel.set_index('barcode') # set index in coord dataframe
+spot_sel_sorted = spot_sel.loc[filtered_feature_bc_matrix.barcodes] # reorder rows based on barcodes order
+xcoord = spot_sel_sorted.xcoord.values*scale_factors['tissue_lowres_scalef']
+ycoord = spot_sel_sorted.ycoord.values*scale_factors['tissue_lowres_scalef']
+
+#-----------------------------------------------------------------------------------
+# Loom attributes
+#-----------------------------------------------------------------------------------
+species = 'Human'
+reductions = '{"spatial" : ["X","Y"]}'
+classes = ''
+
+col_attrs = dict() # empty dictionary to store column attributes
+col_attrs['Sample'] = filtered_feature_bc_matrix.barcodes
+col_attrs['X'] = xcoord
+col_attrs['Y'] = ycoord
+
+row_attrs = dict() # empty dictionary to store row attributes
+row_attrs['Symbol'] = filtered_feature_bc_matrix.feature_ref['name'] # features
+
+#-----------------------------------------------------------------------------------
+# Create Loom
+#-----------------------------------------------------------------------------------
+global_attrs = {
+    'Species' : species,
+    'LOOM_SPEC_VERSION' : loompy.__version__,
+    'Classes' : classes,
+    'reductions' : reductions,
+    'spot_diameter_fullres' : scale_factors['spot_diameter_fullres'],
+    'spatial_img_url' : 'datasets/spatial/mydataset/tissue_lowres_image.png'
+}
+
+output_file = f'test_data_spatial/HUGODECA/looms/{base_path.split("/")[-1]}.loom'
+loompy.create(output_file, filtered_feature_bc_matrix.matrix, row_attrs=row_attrs, col_attrs=col_attrs, file_attrs=global_attrs) # create loom file
 ```
