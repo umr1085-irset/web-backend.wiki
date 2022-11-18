@@ -89,6 +89,12 @@ loompy.create('my_dataset.loom', M, row_attrs=row_attrs, col_attrs=col_attrs, fi
 
 ## Spatial Transcriptomics
 
+Key elements:
+* Global attribute `reductions` must contain a reduction called `spatial`
+* When calculating spatial X and Y coordinates, make sure to use the scaling factor matching the image resolution
+* Include `spot_diameter_fullres` as a global attribute. The value is found in the `scalefactors_json.json` file
+* Additional reductions (UMAP, TSNE) and metadata can be added
+
 ```python
 import tables
 import collections
