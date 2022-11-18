@@ -38,7 +38,9 @@ global_attrs = {
     'Species' : 'Human',
     'LOOM_SPEC_VERSION' : loompy.__version__,
     'Classes' : 'cell_type,cluster,sample',
-    'reductions' : {"umap": ["X", "Y"], "tsne": ["X2", "Y2"], "pca": ["XPCA", "YPCA"]}
+    'reductions' : {"umap": ["X", "Y"], "tsne": ["X2", "Y2"], "pca": ["XPCA", "YPCA"]},
+    'most_variable_genes' : 'CD34,LHX2,PTPRC,PAX8,PAX2',
+    'relevant_genes' : 'SOX9,CD34,LHX2,NANOG'
 }
 ```
 
