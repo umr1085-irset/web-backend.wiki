@@ -177,6 +177,17 @@ row_attrs = dict() # empty dictionary to store row attributes
 row_attrs['Symbol'] = filtered_feature_bc_matrix.feature_ref['name'] # features
 
 #-----------------------------------------------------------------------------------
+# Variable and relevant genes
+#-----------------------------------------------------------------------------------
+n = 10 # number of variable genes desired
+v = np.var(filtered_feature_bc_matrix.matrix,axis=1) # compute variance
+idx = np.argsort(v)[::-1][:n] # sort and select in descending order
+most_variable_genes = row_attrs['Symbol'][idx] # trim symbol array
+most_variable_genes = np.delete(labels, np.where(labels == 'nan')) # delete potential nan values
+most_variable_genes = ','.join([x for x in most_variable_genes]) # coma-separated format
+relevant_genes = 'SOX9,CD34,LHX2,NANOG' # hand-picked genes
+
+#-----------------------------------------------------------------------------------
 # Create Loom
 #-----------------------------------------------------------------------------------
 global_attrs = {
@@ -185,7 +196,9 @@ global_attrs = {
     'Classes' : classes,
     'reductions' : reductions,
     'spot_diameter_fullres' : scale_factors['spot_diameter_fullres'],
-    'spatial_img_url' : 'datasets/spatial/mydataset/tissue_lowres_image.png'
+    'spatial_img_url' : 'datasets/spatial/mydataset/tissue_lowres_image.png',
+    'most_variable_genes' : most_variable_genes,
+    'relevant_genes' : relevant_genes
 }
 
 output_file = f'test_data_spatial/HUGODECA/looms/{base_path.split("/")[-1]}.loom'
