@@ -86,6 +86,7 @@ An expression matrix is required to create a Loom file. It enables gene querying
 ## Creating Loom
 Having created attribute dictionaries individually makes the Loom creation process very easy
 ```python
+# M: expression matrix
 loompy.create('my_dataset.loom', M, row_attrs=row_attrs, col_attrs=col_attrs, file_attrs=global_attrs)
 ```
 
