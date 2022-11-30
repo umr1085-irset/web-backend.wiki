@@ -60,3 +60,18 @@ Front :
 ## Création compte super User (web-backend)
 
     docker-compose -f preproduction.yml run  django python manage.py createsuperuser
+
+## Gestion des media
+
+De base les medias (images, fichiers...) sont stockés dans le directory définie dans /config/settings/base.py
+
+    MEDIA_ROOT = str(APPS_DIR / "media")
+
+Avec APPS_DIR :
+
+    APPS_DIR = ROOT_DIR / "scilicium_django_react"
+
+Pour accéder aux données:
+
+    from django.conf import settings
+    os.path.join(settings.MEDIA_ROOT,fileName)
