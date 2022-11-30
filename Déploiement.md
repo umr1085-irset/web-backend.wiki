@@ -61,7 +61,7 @@ Front :
 
     docker-compose -f preproduction.yml run  django python manage.py createsuperuser
 
-## Gestion des media
+## Gestion des medias
 
 De base les medias (images, fichiers...) sont stockés dans le directory définie dans /config/settings/base.py
 
