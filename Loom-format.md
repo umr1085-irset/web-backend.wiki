@@ -97,7 +97,7 @@ Key elements:
 * When calculating spatial X and Y coordinates, make sure to use the scaling factor matching the image resolution
 * Include `spot_diameter_fullres` as a global attribute. The value is found in the `scalefactors_json.json` file
 * Additional reductions (UMAP, TSNE) and metadata can be added
-* A low-resolution image must be stored under `/groups/irset/archives/web/genoViewer/media/datasets/my_dataset/tissue_lowres_image.png`
+* A low-resolution image must be stored under `/groups/irset/archives/web/genoViewer/media/datasets/spatial/<my_dataset>/tissue_lowres_image.png`
 
 ```python
 import tables
@@ -200,7 +200,7 @@ global_attrs = {
     'Classes' : classes,
     'reductions' : reductions,
     'spot_diameter_fullres' : scale_factors['spot_diameter_fullres'],
-    'spatial_img_url' : 'datasets/spatial/mydataset/tissue_lowres_image.png',
+    'spatial_img_url' : 'datasets/spatial/<my_dataset>/tissue_lowres_image.png',
     'most_variable_genes' : most_variable_genes,
     'relevant_genes' : relevant_genes
 }
